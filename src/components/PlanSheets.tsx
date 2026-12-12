@@ -54,7 +54,7 @@ export function AddToListSheet({ open, onClose, recipe, onDone }: { open: boolea
   useEffect(() => {
     if (!open) return;
     setServings(Number(recipe.servings) || 4);
-    supabase.from('shopping_lists').select('*').eq('archived', false).order('created_at', { ascending: false }).then(({ data }) => {
+    supabase.from('shopping_lists').select('*').eq('archived', false).order('created_at', { ascending: false }).then(({ data }: { data: unknown[] | null }) => {
       const l = (data ?? []) as ShoppingList[];
       setLists(l); setTarget(l[0]?.id ?? 'new');
     });

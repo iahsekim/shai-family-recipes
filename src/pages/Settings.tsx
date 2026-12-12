@@ -13,7 +13,7 @@ export default function Settings() {
   const [q, setQ] = useState('');
   useEffect(() => { setRows([...people].sort((a, b) => a.sort_order - b.sort_order)); }, [people]);
   useEffect(() => {
-    supabase.from('grocery_items').select('id, name, section, default_store, is_pantry_staple, fdc_id, fdc_description').order('name').then(({ data }) => setItems((data ?? []) as GroceryItem[]));
+    supabase.from('grocery_items').select('id, name, section, default_store, is_pantry_staple, fdc_id, fdc_description').order('name').then(({ data }: { data: unknown[] | null }) => setItems((data ?? []) as GroceryItem[]));
   }, []);
 
   async function updatePerson(p: Person, patch: Partial<Person>) {

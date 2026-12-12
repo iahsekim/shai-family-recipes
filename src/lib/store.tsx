@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { supabase } from './supabase';
+import { poll, supabase } from './supabase';
 import type { CookLog, GroceryItem, ImportJob, Person, Recipe } from './types';
 import { buildStats, type RecipeStats } from './stats';
 
@@ -66,11 +66,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { reload(); }, [reload]);
 
-  // live import progress
-  useEffect(() => {
-    const ch = supabase.channel('jobs').on('postgres_changes', { event: '*', schema: 'public', table: 'import_jobs' }, () => { reloadJobs(); }).subscribe();
-    return () => { supabase.removeChannel(ch); };
-  }, [reloadJobs]);
+  // import progress: refresh while anything is still running
+  const busy = jobs.some((j) => j.status === 'queued' || j.status === 'processing');
+  useEffect(() => (busy ? poll(() => { reloadJobs(); }, 4000) : undefined), [busy, reloadJobs]);
 
   const stats = useMemo(() => buildStats(recipes, logs), [recipes, logs]);
   const grocery = useMemo(() => new Map(groceryRows.map((g) => [g.id, g])), [groceryRows]);

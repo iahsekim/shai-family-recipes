@@ -2,12 +2,15 @@
   command = "npm run build"
   publish = "dist"
 
+[functions]
+  node_bundler = "esbuild"
+
+# /api routes are handled by the functions (their own config.path); everything else is the app.
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
 
-# The Supabase URL and anon key are public by design (they ship in the browser bundle;
-# Row Level Security protects the data), so the secrets scanner should skip them.
+# These are public by design (they ship in the browser bundle), so the secrets scanner should skip them.
 [build.environment]
-  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY"
+  SECRETS_SCAN_OMIT_KEYS = "VITE_NEON_AUTH_URL,VITE_NEON_DATA_API_URL,VITE_PHOTO_BASE_URL"

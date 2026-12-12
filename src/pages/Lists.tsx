@@ -11,7 +11,7 @@ export default function Lists() {
   const [showArchived, setShowArchived] = useState(false);
   useEffect(() => {
     supabase.from('shopping_lists').select('*, shopping_list_items(checked)').eq('archived', showArchived).order('created_at', { ascending: false })
-      .then(({ data }) => setLists((data ?? []) as typeof lists));
+      .then(({ data }: { data: unknown[] | null }) => setLists((data ?? []) as typeof lists));
   }, [showArchived]);
 
   async function newList() {

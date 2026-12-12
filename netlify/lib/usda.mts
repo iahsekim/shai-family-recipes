@@ -10,7 +10,7 @@ export const EMPTY_NUTRIENTS: Nutrients = { calories: 0, protein_g: 0, carbs_g: 
 export interface FdcCandidate { fdcId: number; description: string; dataType: string }
 
 function key() {
-  const k = Deno.env.get('USDA_FDC_API_KEY');
+  const k = process.env['USDA_FDC_API_KEY'];
   if (!k) throw new Error('USDA_FDC_API_KEY is not set');
   return k;
 }

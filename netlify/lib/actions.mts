@@ -1,21 +1,13 @@
-// Single Edge Function with actions. Deploy: supabase functions deploy api
-import { adminClient, corsHeaders, json, requireUser } from '../_shared/supa.ts';
-import { extractRecipe, fetchRecipeUrl, imagesToBlocks, saveDraft, storeRemoteImage } from '../_shared/extract.ts';
-import { computeMacros } from '../_shared/macros.ts';
-import { claudeTool, HAIKU } from '../_shared/claude.ts';
-import { ALL_TAGS, TAG_DIMENSIONS } from '../_shared/vocab.ts';
-import { searchFoods, getFood } from '../_shared/usda.ts';
-
-declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
-
-function background(p: Promise<unknown>) {
-  const wrapped = p.catch((e) => console.error(e));
-  try { EdgeRuntime.waitUntil(wrapped); } catch { /* local dev */ }
-}
+// Recipe app actions, shared by the api and api-background Netlify functions.
+import type { Db } from './db.mts';
+import { extractRecipe, fetchRecipeUrl, imagesToBlocks, saveDraft, storeRemoteImage } from './extract.mts';
+import { claudeTool, HAIKU } from './claude.mts';
+import { ALL_TAGS, TAG_DIMENSIONS } from './vocab.mts';
+import { getFood } from './usda.mts';
+import { computeMacros } from './macros.mts';
 
 // ---------- import job ----------
-async function runImport(jobId: string) {
-  const db = adminClient();
+export async function runImport(db: Db, jobId: string) {
   const { data: job, error } = await db.from('import_jobs').select('*').eq('id', jobId).single();
   if (error || !job) throw new Error('Job not found');
   await db.from('import_jobs').update({ status: 'processing', error: null }).eq('id', jobId);
@@ -49,8 +41,7 @@ async function runImport(jobId: string) {
 }
 
 // ---------- tags ----------
-async function suggestTags(recipeId: string) {
-  const db = adminClient();
+export async function suggestTags(db: Db, recipeId: string) {
   const { data: r } = await db.from('recipes').select('title, description, servings, total_min, steps, macros_per_serving').eq('id', recipeId).single();
   const { data: ings } = await db.from('recipe_ingredients').select('raw_text').eq('recipe_id', recipeId).order('position');
   if (!r) throw new Error('Recipe not found');
@@ -75,7 +66,7 @@ Diet tags only if the recipe qualifies as written; for gluten-free and low FODMA
 }
 
 // ---------- plain-English search ----------
-async function askSearch(query: string, people: string[]) {
+export async function askSearch(query: string, people: string[]) {
   const today = new Date().toISOString().slice(0, 10);
   return await claudeTool<Record<string, unknown>>({
     model: HAIKU,
@@ -103,7 +94,7 @@ async function askSearch(query: string, people: string[]) {
 }
 
 // ---------- screenshot grouping ----------
-async function groupScreenshots(images: string[]) {
+export async function groupScreenshots(images: string[]) {
   const content = images.flatMap((b64, i) => [
     { type: 'text' as const, text: `Image ${i}:` },
     { type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg', data: b64 } },
@@ -124,8 +115,7 @@ async function groupScreenshots(images: string[]) {
 }
 
 // ---------- USDA manual match ----------
-async function linkFood(groceryItemId: string, fdcId: number) {
-  const db = adminClient();
+export async function linkFood(db: Db, groceryItemId: string, fdcId: number) {
   const food = await getFood(fdcId);
   const { data: g } = await db.from('grocery_items').select('unit_grams').eq('id', groceryItemId).single();
   await db.from('grocery_items').update({
@@ -135,35 +125,3 @@ async function linkFood(groceryItemId: string, fdcId: number) {
   return food;
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
-  if (!(await requireUser(req))) return json({ error: 'Not signed in' }, 401);
-  try {
-    const body = await req.json();
-    switch (body.action) {
-      case 'process-import':
-        background(runImport(body.job_id));
-        return json({ ok: true }, 202);
-      case 'recalc-macros': {
-        const db = adminClient();
-        await db.from('recipes').update({ macro_status: 'processing' }).eq('id', body.recipe_id);
-        background(computeMacros(db, body.recipe_id));
-        return json({ ok: true }, 202);
-      }
-      case 'suggest-tags':
-        return json(await suggestTags(body.recipe_id));
-      case 'ask':
-        return json(await askSearch(String(body.query ?? ''), body.people ?? []));
-      case 'group-screenshots':
-        return json({ groups: await groupScreenshots(body.images ?? []) });
-      case 'usda-search':
-        return json({ results: await searchFoods(String(body.query ?? ''), 12) });
-      case 'usda-link':
-        return json(await linkFood(body.grocery_item_id, Number(body.fdc_id)));
-      default:
-        return json({ error: 'Unknown action' }, 400);
-    }
-  } catch (e) {
-    return json({ error: String((e as Error).message ?? e) }, 500);
-  }
-});

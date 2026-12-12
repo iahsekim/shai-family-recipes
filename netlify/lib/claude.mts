@@ -2,8 +2,8 @@
 // Some models reject forced tool_choice, so we use "auto", tell the model to call the tool,
 // and fall back to parsing JSON from a text reply.
 
-export const SONNET = Deno.env.get('CLAUDE_MODEL_SMART') ?? 'claude-sonnet-5-5';
-export const HAIKU = Deno.env.get('CLAUDE_MODEL_FAST') ?? 'claude-haiku-5-5';
+export const SONNET = process.env['CLAUDE_MODEL_SMART'] ?? 'claude-sonnet-5-5';
+export const HAIKU = process.env['CLAUDE_MODEL_FAST'] ?? 'claude-haiku-5-5';
 
 export type ContentBlock =
   | { type: 'text'; text: string }
@@ -28,7 +28,7 @@ export async function claudeTool<T>(opts: {
   schema: Record<string, unknown>;
   maxTokens?: number;
 }): Promise<T> {
-  const key = Deno.env.get('ANTHROPIC_API_KEY');
+  const key = process.env['ANTHROPIC_API_KEY'];
   if (!key) throw new Error('ANTHROPIC_API_KEY is not set');
 
   const system = `${opts.system}\n\nRespond ONLY by calling the "${opts.toolName}" tool with your complete answer. Do not reply with plain text.`;
@@ -36,7 +36,7 @@ export async function claudeTool<T>(opts: {
   let lastErr = '';
 
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch(`${(process.env['ANTHROPIC_BASE_URL'] || 'https://api.anthropic.com').replace(/\/$/, '')}/v1/messages`, {
       method: 'POST',
       headers: {
         'x-api-key': key,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Header, Sheet } from '../components/ui';
-import { supabase } from '../lib/supabase';
+import { poll, supabase } from '../lib/supabase';
 import { useApp } from '../lib/store';
 import { SECTIONS, SECTION_LABEL, STORES, STORE_LABEL, type Section, type Store } from '../../supabase/functions/_shared/vocab';
 import type { ShoppingList, ShoppingListItem } from '../lib/types';
@@ -32,22 +32,8 @@ export default function ListDetail() {
   useEffect(() => { load(); }, [load]);
   useEffect(() => { localStorage.setItem('list.view', view); }, [view]);
 
-  // live sync between phones
-  useEffect(() => {
-    const ch = supabase.channel(`list-${id}`)
-      // no server-side filter: Supabase can't filter DELETE events, so we filter here
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping_list_items' }, (p) => {
-        setItems((prev) => {
-          if (p.eventType === 'DELETE') return prev.filter((x) => x.id !== (p.old as ShoppingListItem).id);
-          const row = p.new as ShoppingListItem;
-          if (row.list_id !== id) return prev;
-          const i = prev.findIndex((x) => x.id === row.id);
-          if (i === -1) return [...prev, row];
-          const n = [...prev]; n[i] = row; return n;
-        });
-      }).subscribe();
-    return () => { supabase.removeChannel(ch); };
-  }, [id]);
+  // sync between phones: refresh every few seconds while the list is open
+  useEffect(() => poll(() => { load(); }, 4000), [load]);
 
   async function toggle(it: ShoppingListItem) {
     const checked = !it.checked;

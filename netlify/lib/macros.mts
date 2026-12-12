@@ -1,9 +1,9 @@
 // Macro pipeline: Claude reads ingredients and picks USDA matches; all arithmetic happens in code.
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import { claudeTool, HAIKU } from './claude.ts';
-import { searchFoods, getFood, round, EMPTY_NUTRIENTS, type Nutrients, type FdcCandidate } from './usda.ts';
-import { gramsFor, canonicalUnit } from './units.ts';
-import { SECTIONS, STORES } from './vocab.ts';
+import type { Db as SupabaseClient } from './db.mts';
+import { claudeTool, HAIKU } from './claude.mts';
+import { searchFoods, getFood, round, EMPTY_NUTRIENTS, type Nutrients, type FdcCandidate } from './usda.mts';
+import { gramsFor, canonicalUnit } from './units.mts';
+import { SECTIONS, STORES } from './vocab.mts';
 
 interface Ingredient {
   id: string; raw_text: string; quantity: number | null; quantity_max: number | null; unit: string | null;

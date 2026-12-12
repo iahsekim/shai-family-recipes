@@ -1,8 +1,8 @@
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import { claudeTool, SONNET, type ContentBlock } from './claude.ts';
-import { ALL_TAGS } from './vocab.ts';
-import { canonicalUnit } from './units.ts';
-import { downloadBase64 } from './supa.ts';
+import type { Db as SupabaseClient } from './db.mts';
+import { claudeTool, SONNET, type ContentBlock } from './claude.mts';
+import { ALL_TAGS } from './vocab.mts';
+import { canonicalUnit } from './units.mts';
+import { downloadBase64 } from './db.mts';
 
 export interface ExtractedRecipe {
   found_recipe: boolean;

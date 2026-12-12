@@ -3,54 +3,30 @@
 Private family recipe database, meal planner and shopping list. Mobile-first web app (installable to the Home Screen).
 
 - **Frontend:** Vite + React + TypeScript + Tailwind, hosted on Netlify (`shaifamrecipes.netlify.app`)
-- **Database, login, photos, live sync:** Supabase
-- **AI + macros:** one Supabase Edge Function (`api`) calling Claude and USDA FoodData Central
+- **Database + login:** Neon (Postgres, Data API, Managed Better Auth), project `shai-family-recipes-east` (US East 2)
+- **Photos:** Neon Object Storage, public bucket `recipe-photos` (screenshots for imports live under `imports/`)
+- **AI + macros:** Netlify functions (`netlify/functions/`) calling Claude and USDA FoodData Central. Imports run as a background function (up to 15 minutes).
 
-> Why Edge Functions instead of Netlify Functions: Netlify's free plan stops functions after 10 seconds and only Pro has background functions. Recipe imports take 20–60 seconds. Supabase Edge Functions allow 150 seconds on the free tier.
+The app talks to Neon through `@neon/neon-js/supabase`, a Supabase-compatible client, so data code reads like Supabase (`supabase.from(...)`).
 
----
+## Settings (Netlify → Site configuration → Environment variables)
 
-## Setup (about 20 minutes)
+| Variable | Where it is used |
+|---|---|
+| `VITE_NEON_AUTH_URL`, `VITE_NEON_DATA_API_URL`, `VITE_PHOTO_BASE_URL` | browser (public) |
+| `NEON_DATA_API_URL`, `NEON_S3_ENDPOINT` | functions |
+| `NEON_S3_KEY_ID`, `NEON_S3_SECRET` | functions (secret) |
+| `USDA_FDC_API_KEY` | functions (secret) |
+| `ANTHROPIC_API_KEY` | optional; Netlify's AI Gateway supplies one |
 
-### 1. Supabase
-1. Create a project at supabase.com.
-2. **SQL Editor → New query** → paste all of `supabase/migrations/0001_init.sql` → Run.
-3. **Authentication → Users → Add user**: your shared email and password (tick "Auto confirm").
-4. **Authentication → Sign In / Providers → Email**: turn **off** "Allow new users to sign up".
-5. **Project Settings → API**: copy the Project URL and the `anon` key.
-
-### 2. API keys
-- **Anthropic:** console.anthropic.com → API Keys.
-- **USDA FoodData Central:** free key at https://fdc.nal.usda.gov/api-key-signup (arrives by email).
-
-### 3. Deploy the Edge Function
-```bash
-npm i -g supabase            # or: brew install supabase/tap/supabase
-supabase login
-supabase link --project-ref YOUR_PROJECT_REF
-supabase secrets set ANTHROPIC_API_KEY=sk-ant-... USDA_FDC_API_KEY=...
-supabase functions deploy api
-```
-`SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided to Edge Functions automatically.
-
-Optional model overrides: `supabase secrets set CLAUDE_MODEL_SMART=... CLAUDE_MODEL_FAST=...`
-(defaults: `claude-sonnet-5-5` for reading recipes, `claude-haiku-5-5` for ingredient matching, tags and search).
-
-### 4. Netlify
-1. Push this folder to a GitHub repo.
-2. Netlify → **Add new site → Import from Git** → pick the repo. The build settings come from `netlify.toml`.
-3. **Site configuration → Environment variables:**
-   - `VITE_SUPABASE_URL` = your Project URL
-   - `VITE_SUPABASE_ANON_KEY` = your anon key
-4. **Site configuration → Site details → Change site name** → `shaifamrecipes`.
-5. Deploy. Open `https://shaifamrecipes.netlify.app` on each phone → Share → **Add to Home Screen**.
+Netlify builds from GitHub on every push to `main`.
 
 ### Local development
 ```bash
-cp .env.example .env    # fill in the two VITE_ values
+cp .env.example .env    # fill in the values
 npm install
-npm run dev
-npm test                # unit tests for quantity parsing, unit math, shopping list merging
+npm run dev             # or `netlify dev` to run the functions too
+npm test
 ```
 
 ---
@@ -65,15 +41,15 @@ npm test                # unit tests for quantity parsing, unit math, shopping l
 
 **Cook log.** "We cooked it" records the date, servings, notes, tweaks, a photo, and each person's reaction: 👍, 😐, 👎, or Away. The latest non-Away reaction per person drives the family dots, the Family tab, and the filters ("Everyone ate it", "Kid-approved", "Isla liked").
 
-**Plan → shopping list.** Plan meals by day (breakfast, lunch, dinner, snack, dessert, side) with servings. **Shopping list** scales every recipe, merges duplicates across recipes, converts units (4 tbsp + ¼ cup → ½ cup), and groups items by store and aisle. Pantry staples are hidden behind a toggle. Tap any item to move it to Costco, King Soopers or Sprouts; it remembers for next time. Check-offs sync live between both phones.
+**Plan → shopping list.** Plan meals by day (breakfast, lunch, dinner, snack, dessert, side) with servings. **Shopping list** scales every recipe, merges duplicates across recipes, converts units (4 tbsp + ¼ cup → ½ cup), and groups items by store and aisle. Pantry staples are hidden behind a toggle. Tap any item to move it to Costco, King Soopers or Sprouts; it remembers for next time. Check-offs sync between both phones every few seconds.
 
 **Search.** Text search covers titles, ingredients, notes and tags. There are quick chips, a full filter sheet, ✨ Ask ("gluten-free weeknight dinner the kids ate"), and 🎲 Pick for me.
 
 ## Project layout
 ```
 supabase/migrations/0001_init.sql   schema, security rules, storage buckets, seed data
-supabase/functions/api/index.ts      import / macros / tags / ask / screenshot grouping / USDA search
-supabase/functions/_shared/          Claude + USDA clients, extraction, macro pipeline, units, vocabularies
+netlify/functions/                   api (quick actions), api-background (imports, macros), upload (photos)
+netlify/lib/                         Claude + USDA clients, extraction, macro pipeline, units, vocabularies, data/storage access
 src/pages/                           screens
 src/lib/                             data store, filters, stats, shopping list logic
 tests/                               unit tests (+ an in-memory mock used for UI screenshots)

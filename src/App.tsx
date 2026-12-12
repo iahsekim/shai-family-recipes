@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
-import type { Session } from '@supabase/supabase-js';
+type Session = { access_token?: string } | null;
 import { configured, supabase } from './lib/supabase';
 import { AppProvider, useApp } from './lib/store';
 import TabBar from './components/TabBar';
@@ -50,19 +50,19 @@ export default function App() {
   // true after opening a "reset password" email link, until a new password is saved
   const [recovering, setRecovering] = useState(() => window.location.hash.includes('type=recovery'));
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+    supabase.auth.getSession().then(({ data }: { data: { session: Session } }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((event: string, s: Session) => {
       if (event === 'PASSWORD_RECOVERY') setRecovering(true);
       setSession(s);
     });
-    return () => data.subscription.unsubscribe();
+    return () => data?.subscription?.unsubscribe?.();
   }, []);
 
   if (!configured) {
     return (
       <div className="p-8 max-w-md mx-auto">
         <h1 className="font-serif text-2xl font-semibold mb-2">Almost there</h1>
-        <p className="text-muted">Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to your environment (see README).</p>
+        <p className="text-muted">Add <code>VITE_NEON_AUTH_URL</code>, <code>VITE_NEON_DATA_API_URL</code> and <code>VITE_PHOTO_BASE_URL</code> to your environment (see README).</p>
       </div>
     );
   }
