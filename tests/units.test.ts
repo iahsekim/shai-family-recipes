@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseIngredientLine, formatQuantity, combineAmounts, gramsFor, parseNumber } from '../supabase/functions/_shared/units';
+import { parseIngredientLine, formatQuantity, combineAmounts, gramsFor, parseNumber } from '../shared/units';
 
 describe('parse', () => {
   it('numbers', () => {

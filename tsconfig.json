@@ -15,5 +15,5 @@
     "resolveJsonModule": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "supabase/functions/_shared/units.ts", "supabase/functions/_shared/vocab.ts"]
+  "include": ["src", "shared/units.ts", "shared/vocab.ts"]
 }

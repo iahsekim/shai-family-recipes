@@ -6,7 +6,7 @@ import { familyMembers } from '../lib/stats';
 import { api } from '../lib/supabase';
 import { Empty, Header, Sheet, Spinner } from '../components/ui';
 import { RecipeCard } from '../components/RecipeBits';
-import { DIMENSION_LABEL, MEALS, TAG_DIMENSIONS, type TagDimension } from '../../supabase/functions/_shared/vocab';
+import { DIMENSION_LABEL, MEALS, TAG_DIMENSIONS, type TagDimension } from '../../shared/vocab';
 
 const KEY = 'recipes.filters';
 type Sort = 'recent' | 'cooked' | 'loved' | 'az';

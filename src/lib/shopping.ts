@@ -1,5 +1,5 @@
-import { combineAmounts, formatAmount } from '../../supabase/functions/_shared/units';
-import type { Section, Store } from '../../supabase/functions/_shared/vocab';
+import { combineAmounts, formatAmount } from '../../shared/units';
+import type { Section, Store } from '../../shared/vocab';
 import type { GroceryItem, Recipe } from './types';
 
 export interface PlannedRecipe { recipe: Recipe; servings: number }

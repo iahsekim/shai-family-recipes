@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { buildShoppingList, type PlannedRecipe } from './shopping';
-import { combineAmounts } from '../../supabase/functions/_shared/units';
+import { combineAmounts } from '../../shared/units';
 import type { GroceryItem, ShoppingListItem } from './types';
 
 /** Add scaled recipe ingredients to a list, merging with items already on it. */

@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { useApp } from '../lib/store';
 import { addToList, createList } from '../lib/listOps';
 import { todayISO } from '../lib/dates';
-import { MEALS, type Meal } from '../../supabase/functions/_shared/vocab';
+import { MEALS, type Meal } from '../../shared/vocab';
 import type { Recipe, ShoppingList } from '../lib/types';
 
 function defaultMeal(r: Recipe): Meal {

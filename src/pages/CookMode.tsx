@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '../lib/store';
-import { formatAmount } from '../../supabase/functions/_shared/units';
+import { formatAmount } from '../../shared/units';
 
 function findMinutes(text: string): number | null {
   const m = text.match(/(\d+)\s*(?:-|–|to)?\s*(\d+)?\s*(minutes?|mins?|hours?|hrs?)\b/i);

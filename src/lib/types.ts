@@ -1,4 +1,4 @@
-import type { Meal, Section, Store } from '../../supabase/functions/_shared/vocab';
+import type { Meal, Section, Store } from '../../shared/vocab';
 
 export type Rating = 'liked' | 'meh' | 'disliked' | 'absent';
 export type MacroStatus = 'pending' | 'processing' | 'complete' | 'needs_review' | 'failed';

@@ -6,7 +6,7 @@ import { Empty, Header, Photo, Sheet, Spinner, Stepper, useToast } from '../comp
 import { FamilyDots, MacroGrid, scaleMacros } from '../components/RecipeBits';
 import CookLogSheet from '../components/CookLogSheet';
 import { AddToListSheet, AddToPlanSheet } from '../components/PlanSheets';
-import { formatAmount } from '../../supabase/functions/_shared/units';
+import { formatAmount } from '../../shared/units';
 import { shortDate } from '../lib/dates';
 import { RATING_EMOJI } from '../lib/stats';
 import type { CookLog, Ingredient } from '../lib/types';

@@ -4,8 +4,8 @@ import { useApp } from '../lib/store';
 import { api, supabase, uploadImage } from '../lib/supabase';
 import { resizeImage } from '../lib/image';
 import { Header, Photo, Sheet, Spinner } from '../components/ui';
-import { parseIngredientLine, formatAmount } from '../../supabase/functions/_shared/units';
-import { DIMENSION_LABEL, TAG_DIMENSIONS, type TagDimension } from '../../supabase/functions/_shared/vocab';
+import { parseIngredientLine, formatAmount } from '../../shared/units';
+import { DIMENSION_LABEL, TAG_DIMENSIONS, type TagDimension } from '../../shared/vocab';
 import type { Ingredient, Recipe, Step } from '../lib/types';
 
 interface Row { id?: string; raw_text: string; group_label: string; orig?: Ingredient }

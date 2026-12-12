@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Header } from '../components/ui';
 import { useApp } from '../lib/store';
 import { supabase } from '../lib/supabase';
-import { SECTION_LABEL, STORE_LABEL } from '../../supabase/functions/_shared/vocab';
+import { SECTION_LABEL, STORE_LABEL } from '../../shared/vocab';
 import type { GroceryItem, Person } from '../lib/types';
 
 export default function Settings() {

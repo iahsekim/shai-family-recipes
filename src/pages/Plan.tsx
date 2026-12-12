@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 import { addDays, dayLabel, todayISO, weekStart } from '../lib/dates';
 import { addToList, createList } from '../lib/listOps';
 import { haystack } from '../lib/filters';
-import { MEALS, type Meal } from '../../supabase/functions/_shared/vocab';
+import { MEALS, type Meal } from '../../shared/vocab';
 import type { MealPlanEntry } from '../lib/types';
 
 export default function Plan() {

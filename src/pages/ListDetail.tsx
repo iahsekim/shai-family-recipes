@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Header, Sheet } from '../components/ui';
 import { poll, supabase } from '../lib/supabase';
 import { useApp } from '../lib/store';
-import { SECTIONS, SECTION_LABEL, STORES, STORE_LABEL, type Section, type Store } from '../../supabase/functions/_shared/vocab';
+import { SECTIONS, SECTION_LABEL, STORES, STORE_LABEL, type Section, type Store } from '../../shared/vocab';
 import type { ShoppingList, ShoppingListItem } from '../lib/types';
 
 type View = 'store' | 'section';
