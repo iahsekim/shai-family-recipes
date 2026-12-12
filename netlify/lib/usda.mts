@@ -11,7 +11,7 @@ export interface FdcCandidate { fdcId: number; description: string; dataType: st
 
 function key() {
   // USDA's shared DEMO_KEY works without signing up but allows only a few dozen lookups an hour.
-  return process.env['USDA_FDC_API_KEY'] || 'DEMO_KEY';
+  return encodeURIComponent((process.env['USDA_FDC_API_KEY'] || '').trim().replace(/^["']|["']$/g, '') || 'DEMO_KEY');
 }
 
 export async function searchFoods(query: string, pageSize = 8): Promise<FdcCandidate[]> {
