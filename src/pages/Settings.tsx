@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Header } from '../components/ui';
 import { useApp } from '../lib/store';
-import { supabase } from '../lib/supabase';
+import { db } from '../lib/db';
 import { SECTION_LABEL, STORE_LABEL } from '../../shared/vocab';
 import type { GroceryItem, Person } from '../lib/types';
 
@@ -13,32 +13,32 @@ export default function Settings() {
   const [q, setQ] = useState('');
   useEffect(() => { setRows([...people].sort((a, b) => a.sort_order - b.sort_order)); }, [people]);
   useEffect(() => {
-    supabase.from('grocery_items').select('id, name, section, default_store, is_pantry_staple, fdc_id, fdc_description').order('name').then(({ data }: { data: unknown[] | null }) => setItems((data ?? []) as GroceryItem[]));
+    db.from('grocery_items').select('id, name, section, default_store, is_pantry_staple, fdc_id, fdc_description').order('name').then(({ data }: { data: unknown[] | null }) => setItems((data ?? []) as GroceryItem[]));
   }, []);
 
   async function updatePerson(p: Person, patch: Partial<Person>) {
-    await supabase.from('people').update(patch).eq('id', p.id);
+    await db.from('people').update(patch).eq('id', p.id);
     reload();
   }
   async function move(i: number, d: number) {
     const a = rows[i], b = rows[i + d];
     if (!a || !b) return;
-    await Promise.all([supabase.from('people').update({ sort_order: b.sort_order }).eq('id', a.id), supabase.from('people').update({ sort_order: a.sort_order }).eq('id', b.id)]);
+    await Promise.all([db.from('people').update({ sort_order: b.sort_order }).eq('id', a.id), db.from('people').update({ sort_order: a.sort_order }).eq('id', b.id)]);
     reload();
   }
   async function addPerson() {
     if (!newName.trim()) return;
-    await supabase.from('people').insert({ name: newName.trim(), sort_order: (rows[rows.length - 1]?.sort_order ?? 0) + 1 });
+    await db.from('people').insert({ name: newName.trim(), sort_order: (rows[rows.length - 1]?.sort_order ?? 0) + 1 });
     setNewName(''); reload();
   }
   async function togglePantry(g: GroceryItem) {
-    await supabase.from('grocery_items').update({ is_pantry_staple: !g.is_pantry_staple }).eq('id', g.id);
+    await db.from('grocery_items').update({ is_pantry_staple: !g.is_pantry_staple }).eq('id', g.id);
     setItems(items.map((x) => (x.id === g.id ? { ...x, is_pantry_staple: !x.is_pantry_staple } : x)));
   }
   async function exportAll() {
     const tables = ['recipes', 'recipe_ingredients', 'cook_logs', 'reactions', 'people', 'grocery_items', 'meal_plan_entries', 'shopping_lists', 'shopping_list_items'];
     const out: Record<string, unknown> = { exported_at: new Date().toISOString() };
-    for (const t of tables) out[t] = (await supabase.from(t).select('*')).data;
+    for (const t of tables) out[t] = (await db.from(t).select('*')).data;
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `shai-recipes-${new Date().toISOString().slice(0, 10)}.json`; a.click();
@@ -88,7 +88,7 @@ export default function Settings() {
         <section className="space-y-2">
           <h2 className="font-serif text-lg font-semibold">Data</h2>
           <button className="btn-secondary w-full" onClick={exportAll}>Export everything (JSON)</button>
-          <button className="btn-ghost w-full text-disliked" onClick={() => supabase.auth.signOut()}>Sign out</button>
+          <button className="btn-ghost w-full text-disliked" onClick={() => db.auth.signOut()}>Sign out</button>
         </section>
       </div>
     </div>

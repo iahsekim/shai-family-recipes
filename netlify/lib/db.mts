@@ -1,7 +1,7 @@
 // Server-side data + photo access for Netlify functions.
 // Data: Neon Data API (PostgREST-compatible), called with the signed-in user's token,
 // so the database's own access rules apply. Photos: Neon Object Storage (S3-compatible).
-import { PostgrestClient } from '@supabase/postgrest-js';
+import { NeonPostgrestClient } from '@neon/postgrest-js';
 import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 
 let s3: S3Client | null = null;
@@ -34,7 +34,10 @@ export async function getObject(bucket: string, path: string): Promise<{ bytes: 
 }
 
 export function makeDb(token: string) {
-  const rest = new PostgrestClient(process.env.NEON_DATA_API_URL!, { headers: { Authorization: `Bearer ${token}` } });
+  const rest = new NeonPostgrestClient({
+    dataApiUrl: process.env.NEON_DATA_API_URL!,
+    options: { global: { fetch, headers: { Authorization: `Bearer ${token}` } } },
+  });
   return {
     from: (t: string) => rest.from(t),
     storage: {

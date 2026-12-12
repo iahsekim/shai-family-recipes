@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Sheet, Spinner } from './ui';
 import { useApp } from '../lib/store';
-import { supabase, uploadImage } from '../lib/supabase';
+import { db, uploadImage } from '../lib/db';
 import { resizeImage } from '../lib/image';
 import { todayISO } from '../lib/dates';
 import { RATING_CYCLE, RATING_EMOJI, RATING_LABEL } from '../lib/stats';
@@ -45,14 +45,14 @@ export default function CookLogSheet({ open, onClose, recipe, existing }: { open
       if (photo) photo_path = await uploadImage(await resizeImage(photo, 1800), 'recipe-photos', 'cooks');
       const row = { recipe_id: recipe.id, cooked_on: date, servings_made: servings ? Number(servings) : null, note: note || null, tweaks: tweaks || null, photo_path };
       let id = existing?.id;
-      if (id) await supabase.from('cook_logs').update(row).eq('id', id);
-      else { const { data, error } = await supabase.from('cook_logs').insert(row).select('id').single(); if (error) throw error; id = data.id; }
-      await supabase.from('reactions').delete().eq('cook_log_id', id!);
+      if (id) await db.from('cook_logs').update(row).eq('id', id);
+      else { const { data, error } = await db.from('cook_logs').insert(row).select('id').single(); if (error) throw error; id = data.id; }
+      await db.from('reactions').delete().eq('cook_log_id', id!);
       const rx = Object.entries(ratings).map(([person_id, rating]) => ({ cook_log_id: id!, person_id, rating }));
-      if (rx.length) await supabase.from('reactions').insert(rx);
+      if (rx.length) await db.from('reactions').insert(rx);
       // first cook photo becomes the recipe photo
-      if (photo_path && !recipe.hero_photo_path) await supabase.from('recipes').update({ hero_photo_path: photo_path }).eq('id', recipe.id);
-      if (recipe.want_to_try) await supabase.from('recipes').update({ want_to_try: false }).eq('id', recipe.id);
+      if (photo_path && !recipe.hero_photo_path) await db.from('recipes').update({ hero_photo_path: photo_path }).eq('id', recipe.id);
+      if (recipe.want_to_try) await db.from('recipes').update({ want_to_try: false }).eq('id', recipe.id);
       await reloadRecipe(recipe.id);
       onClose();
     } catch (e) {

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../lib/store';
 import { driveQueue, retryJob } from '../lib/imports';
-import { supabase } from '../lib/supabase';
+import { db } from '../lib/db';
 import { Empty, Header, Photo, Spinner } from '../components/ui';
 import type { ImportJob } from '../lib/types';
 
@@ -25,7 +25,7 @@ export default function Inbox() {
       const r = recipes.find((x) => x.id === j.recipe_id);
       if (!r) { reloadRecipe(j.recipe_id); continue; }
       if (j.input_type === 'text' && j.input_paths?.[0] && !r.hero_photo_path) {
-        supabase.from('recipes').update({ hero_photo_path: j.input_paths[0] }).eq('id', r.id).then(() => reloadRecipe(r.id));
+        db.from('recipes').update({ hero_photo_path: j.input_paths[0] }).eq('id', r.id).then(() => reloadRecipe(r.id));
       }
     }
   }, [jobs, recipes, reloadRecipe]);
@@ -36,7 +36,7 @@ export default function Inbox() {
   const orphanDrafts = recipes.filter((r) => r.status === 'draft' && !jobs.some((j) => j.recipe_id === r.id));
 
   async function dismiss(j: ImportJob) {
-    await supabase.from('import_jobs').update({ status: 'done' }).eq('id', j.id);
+    await db.from('import_jobs').update({ status: 'done' }).eq('id', j.id);
     reloadJobs();
   }
 

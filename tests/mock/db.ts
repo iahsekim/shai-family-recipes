@@ -1,4 +1,4 @@
-/* Dev-only in-memory stand-in for Supabase, used for visual QA (vite --config vite.mock.config.ts). */
+/* Dev-only in-memory stand-in for the database, used for visual QA (vite --config vite.mock.config.ts). */
 type Row = Record<string, any>;
 const uid = () => crypto.randomUUID();
 const today = new Date(); const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -93,7 +93,7 @@ class Q {
 
 const colors = ['#C2552F', '#6B7A3A', '#D9A23B', '#7A6F66'];
 export const configured = true;
-export const supabase: any = {
+export const db: any = {
   from: (t: string) => new Q(t),
   auth: {
     getSession: async () => ({ data: { session: { user: { id: 'u' } } } }),

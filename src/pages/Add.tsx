@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Header, Spinner } from '../components/ui';
-import { api, uploadImage } from '../lib/supabase';
+import { api, uploadImage } from '../lib/db';
 import { resizeImage, thumbnailBase64 } from '../lib/image';
 import { createJobs } from '../lib/imports';
 import { useApp } from '../lib/store';

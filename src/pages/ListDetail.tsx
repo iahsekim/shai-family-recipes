@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Header, Sheet } from '../components/ui';
-import { poll, supabase } from '../lib/supabase';
+import { poll, db } from '../lib/db';
 import { useApp } from '../lib/store';
 import { SECTIONS, SECTION_LABEL, STORES, STORE_LABEL, type Section, type Store } from '../../shared/vocab';
 import type { ShoppingList, ShoppingListItem } from '../lib/types';
@@ -23,8 +23,8 @@ export default function ListDetail() {
 
   const load = useCallback(async () => {
     const [{ data: l }, { data: i }] = await Promise.all([
-      supabase.from('shopping_lists').select('*').eq('id', id).single(),
-      supabase.from('shopping_list_items').select('*').eq('list_id', id),
+      db.from('shopping_lists').select('*').eq('id', id).single(),
+      db.from('shopping_list_items').select('*').eq('list_id', id),
     ]);
     setList(l as ShoppingList); setItems((i ?? []) as ShoppingListItem[]);
   }, [id]);
@@ -38,23 +38,23 @@ export default function ListDetail() {
   async function toggle(it: ShoppingListItem) {
     const checked = !it.checked;
     setItems((p) => p.map((x) => (x.id === it.id ? { ...x, checked } : x)));
-    await supabase.from('shopping_list_items').update({ checked, checked_at: checked ? new Date().toISOString() : null }).eq('id', it.id);
+    await db.from('shopping_list_items').update({ checked, checked_at: checked ? new Date().toISOString() : null }).eq('id', it.id);
   }
   async function addManual(e: React.FormEvent) {
     e.preventDefault();
     if (!newItem.trim()) return;
-    const { data } = await supabase.from('shopping_list_items').insert({ list_id: id, name: newItem.trim(), is_manual: true }).select('*').single();
+    const { data } = await db.from('shopping_list_items').insert({ list_id: id, name: newItem.trim(), is_manual: true }).select('*').single();
     if (data) setItems((p) => (p.some((x) => x.id === data.id) ? p : [...p, data as ShoppingListItem]));
     setNewItem('');
   }
   async function clearChecked() {
     const ids = items.filter((i) => i.checked).map((i) => i.id);
     if (!ids.length) return;
-    await supabase.from('shopping_list_items').delete().in('id', ids);
+    await db.from('shopping_list_items').delete().in('id', ids);
     setItems((p) => p.filter((x) => !x.checked));
   }
   async function archive() {
-    await supabase.from('shopping_lists').update({ archived: !list?.archived }).eq('id', id);
+    await db.from('shopping_lists').update({ archived: !list?.archived }).eq('id', id);
     nav('/lists');
   }
 
@@ -153,15 +153,15 @@ function ItemSheet({ item, onClose, onSaved, onDeleted }: { item: ShoppingListIt
 
   async function save() {
     const patch = { section, store, is_pantry_staple: pantry, display_qty: qty || null };
-    const { data } = await supabase.from('shopping_list_items').update(patch).eq('id', item!.id).select('*').single();
+    const { data } = await db.from('shopping_list_items').update(patch).eq('id', item!.id).select('*').single();
     if (remember && item!.grocery_item_id) {
-      await supabase.from('grocery_items').update({ section, default_store: store, is_pantry_staple: pantry }).eq('id', item!.grocery_item_id);
+      await db.from('grocery_items').update({ section, default_store: store, is_pantry_staple: pantry }).eq('id', item!.grocery_item_id);
     }
     if (data) onSaved(data as ShoppingListItem);
     onClose();
   }
   async function del() {
-    await supabase.from('shopping_list_items').delete().eq('id', item!.id);
+    await db.from('shopping_list_items').delete().eq('id', item!.id);
     onDeleted(item!.id); onClose();
   }
 
@@ -191,7 +191,7 @@ function RenameSheet({ open, list, onClose, onSaved }: { open: boolean; list: Sh
   return (
     <Sheet open={open} onClose={onClose} title="Rename list">
       <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
-      <button className="btn-primary w-full mt-3" onClick={async () => { await supabase.from('shopping_lists').update({ name }).eq('id', list!.id); onSaved(name); onClose(); }}>Save</button>
+      <button className="btn-primary w-full mt-3" onClick={async () => { await db.from('shopping_lists').update({ name }).eq('id', list!.id); onSaved(name); onClose(); }}>Save</button>
     </Sheet>
   );
 }

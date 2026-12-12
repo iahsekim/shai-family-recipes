@@ -1,4 +1,4 @@
-import { api, supabase } from './supabase';
+import { api, db } from './db';
 import type { ImportJob } from './types';
 
 const MAX_PARALLEL = 3;
@@ -17,10 +17,10 @@ export async function driveQueue(jobs: ImportJob[]) {
 
 export async function retryJob(id: string) {
   kicked.delete(id);
-  await supabase.from('import_jobs').update({ status: 'queued', error: null }).eq('id', id);
+  await db.from('import_jobs').update({ status: 'queued', error: null }).eq('id', id);
 }
 
 export async function createJobs(rows: Partial<ImportJob>[]) {
-  const { error } = await supabase.from('import_jobs').insert(rows);
+  const { error } = await db.from('import_jobs').insert(rows);
   if (error) throw new Error(error.message);
 }

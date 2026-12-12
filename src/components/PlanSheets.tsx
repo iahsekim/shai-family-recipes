@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sheet, Spinner, Stepper } from './ui';
-import { supabase } from '../lib/supabase';
+import { db } from '../lib/db';
 import { useApp } from '../lib/store';
 import { addToList, createList } from '../lib/listOps';
 import { todayISO } from '../lib/dates';
@@ -21,7 +21,7 @@ export function AddToPlanSheet({ open, onClose, recipe, onDone }: { open: boolea
 
   async function save() {
     setSaving(true);
-    const { error } = await supabase.from('meal_plan_entries').insert({ plan_date: date, meal, recipe_id: recipe.id, servings });
+    const { error } = await db.from('meal_plan_entries').insert({ plan_date: date, meal, recipe_id: recipe.id, servings });
     setSaving(false);
     if (error) return alert(error.message);
     onDone?.('Added to the plan');
@@ -54,7 +54,7 @@ export function AddToListSheet({ open, onClose, recipe, onDone }: { open: boolea
   useEffect(() => {
     if (!open) return;
     setServings(Number(recipe.servings) || 4);
-    supabase.from('shopping_lists').select('*').eq('archived', false).order('created_at', { ascending: false }).then(({ data }: { data: unknown[] | null }) => {
+    db.from('shopping_lists').select('*').eq('archived', false).order('created_at', { ascending: false }).then(({ data }: { data: unknown[] | null }) => {
       const l = (data ?? []) as ShoppingList[];
       setLists(l); setTarget(l[0]?.id ?? 'new');
     });

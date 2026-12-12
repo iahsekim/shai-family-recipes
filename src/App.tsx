@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 type Session = { access_token?: string } | null;
-import { configured, supabase } from './lib/supabase';
+import { configured, db } from './lib/db';
 import { AppProvider, useApp } from './lib/store';
 import TabBar from './components/TabBar';
 import { Spinner } from './components/ui';
@@ -50,8 +50,8 @@ export default function App() {
   // true after opening a "reset password" email link, until a new password is saved
   const [recovering, setRecovering] = useState(() => window.location.hash.includes('type=recovery'));
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: { session: Session } }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((event: string, s: Session) => {
+    db.auth.getSession().then(({ data }: { data: { session: Session } }) => setSession(data.session));
+    const { data } = db.auth.onAuthStateChange((event: string, s: Session) => {
       if (event === 'PASSWORD_RECOVERY') setRecovering(true);
       setSession(s);
     });

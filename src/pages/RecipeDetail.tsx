@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '../lib/store';
-import { api, supabase } from '../lib/supabase';
+import { api, db } from '../lib/db';
 import { Empty, Header, Photo, Sheet, Spinner, Stepper, useToast } from '../components/ui';
 import { FamilyDots, MacroGrid, scaleMacros } from '../components/RecipeBits';
 import CookLogSheet from '../components/CookLogSheet';
@@ -48,21 +48,21 @@ export default function RecipeDetail() {
     await reloadRecipe(r!.id);
   }
   async function toggleWant() {
-    await supabase.from('recipes').update({ want_to_try: !r!.want_to_try }).eq('id', r!.id);
+    await db.from('recipes').update({ want_to_try: !r!.want_to_try }).eq('id', r!.id);
     await reloadRecipe(r!.id);
   }
   async function archive() {
     if (!confirm('Archive this recipe? It will be hidden but not deleted.')) return;
-    await supabase.from('recipes').update({ status: 'archived' }).eq('id', r!.id);
+    await db.from('recipes').update({ status: 'archived' }).eq('id', r!.id);
     await reloadRecipe(r!.id);
     nav('/');
   }
   async function ourVersion() {
     const { id: _id, created_at: _c, updated_at: _u, recipe_ingredients, ...rest } = r!;
-    const { data, error } = await supabase.from('recipes').insert({ ...rest, title: `${r!.title} (our version)`, parent_recipe_id: r!.id, status: 'active' }).select('id').single();
+    const { data, error } = await db.from('recipes').insert({ ...rest, title: `${r!.title} (our version)`, parent_recipe_id: r!.id, status: 'active' }).select('id').single();
     if (error) return alert(error.message);
     const rows = (recipe_ingredients ?? []).map(({ id: _i, recipe_id: _r, ...ing }) => ({ ...ing, recipe_id: data.id }));
-    if (rows.length) await supabase.from('recipe_ingredients').insert(rows);
+    if (rows.length) await db.from('recipe_ingredients').insert(rows);
     await reloadRecipe(data.id);
     nav(`/r/${data.id}/edit`);
   }

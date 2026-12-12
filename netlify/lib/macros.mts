@@ -1,5 +1,5 @@
 // Macro pipeline: Claude reads ingredients and picks USDA matches; all arithmetic happens in code.
-import type { Db as SupabaseClient } from './db.mts';
+import type { Db } from './db.mts';
 import { claudeTool, HAIKU } from './claude.mts';
 import { searchFoods, getFood, round, EMPTY_NUTRIENTS, type Nutrients, type FdcCandidate } from './usda.mts';
 import { gramsFor, canonicalUnit } from './units.mts';
@@ -69,7 +69,7 @@ async function pool<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R>): 
   return out;
 }
 
-export async function computeMacros(db: SupabaseClient, recipeId: string): Promise<void> {
+export async function computeMacros(db: Db, recipeId: string): Promise<void> {
   await db.from('recipes').update({ macro_status: 'processing' }).eq('id', recipeId);
   try {
     const { data: recipe, error } = await db.from('recipes').select('id, servings').eq('id', recipeId).single();

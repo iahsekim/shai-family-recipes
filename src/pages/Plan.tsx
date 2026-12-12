@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Header, Photo, Sheet, Spinner, Stepper } from '../components/ui';
 import { useApp } from '../lib/store';
-import { supabase } from '../lib/supabase';
+import { db } from '../lib/db';
 import { addDays, dayLabel, todayISO, weekStart } from '../lib/dates';
 import { addToList, createList } from '../lib/listOps';
 import { haystack } from '../lib/filters';
@@ -23,7 +23,7 @@ export default function Plan() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data } = await supabase.from('meal_plan_entries').select('*').gte('plan_date', start).lte('plan_date', end).order('created_at');
+    const { data } = await db.from('meal_plan_entries').select('*').gte('plan_date', start).lte('plan_date', end).order('created_at');
     setEntries((data ?? []) as MealPlanEntry[]);
     setLoading(false);
   }, [start, end]);
@@ -32,10 +32,10 @@ export default function Plan() {
   const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
 
   async function copyLastWeek() {
-    const { data } = await supabase.from('meal_plan_entries').select('*').gte('plan_date', addDays(start, -7)).lte('plan_date', addDays(end, -7));
+    const { data } = await db.from('meal_plan_entries').select('*').gte('plan_date', addDays(start, -7)).lte('plan_date', addDays(end, -7));
     const rows = ((data ?? []) as MealPlanEntry[]).map((e) => ({ plan_date: addDays(e.plan_date, 7), meal: e.meal, recipe_id: e.recipe_id, servings: e.servings }));
     if (!rows.length) return alert('Nothing planned last week.');
-    await supabase.from('meal_plan_entries').insert(rows);
+    await db.from('meal_plan_entries').insert(rows);
     load();
   }
 
@@ -117,7 +117,7 @@ function RecipePicker({ date, onClose, onAdded }: { date: string | null; onClose
   const shown = list.length || words.length ? list : active.slice(0, 50);
 
   async function add(recipeId: string) {
-    await supabase.from('meal_plan_entries').insert({ plan_date: date, meal, recipe_id: recipeId, servings });
+    await db.from('meal_plan_entries').insert({ plan_date: date, meal, recipe_id: recipeId, servings });
     onAdded(); onClose();
   }
 
@@ -153,11 +153,11 @@ function EntrySheet({ entry, onClose, onChanged }: { entry: MealPlanEntry | null
   const r = entry ? recipes.find((x) => x.id === entry.recipe_id) : undefined;
 
   async function save() {
-    await supabase.from('meal_plan_entries').update({ servings, plan_date: date, meal }).eq('id', entry!.id);
+    await db.from('meal_plan_entries').update({ servings, plan_date: date, meal }).eq('id', entry!.id);
     onChanged(); onClose();
   }
   async function remove() {
-    await supabase.from('meal_plan_entries').delete().eq('id', entry!.id);
+    await db.from('meal_plan_entries').delete().eq('id', entry!.id);
     onChanged(); onClose();
   }
   return (

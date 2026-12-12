@@ -1,16 +1,16 @@
-// Visual QA only: swaps the Supabase client for an in-memory mock.
+// Visual QA only: swaps the database client for an in-memory mock.
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 
 export default defineConfig({
   plugins: [react(), {
-    name: 'mock-supabase',
+    name: 'mock-db',
     enforce: 'pre',
     async resolveId(source, importer) {
-      if (!importer || !/supabase$/.test(source) || source.startsWith('@')) return null;
+      if (!importer || !/\/db$/.test(source) || source.startsWith('@')) return null;
       const abs = path.resolve(path.dirname(importer), source);
-      if (abs === path.resolve(__dirname, 'src/lib/supabase')) return path.resolve(__dirname, 'tests/mock/supabase.ts');
+      if (abs === path.resolve(__dirname, 'src/lib/db')) return path.resolve(__dirname, 'tests/mock/db.ts');
       return null;
     },
   }],

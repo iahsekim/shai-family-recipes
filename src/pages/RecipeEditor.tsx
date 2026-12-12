@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '../lib/store';
-import { api, supabase, uploadImage } from '../lib/supabase';
+import { api, db, uploadImage } from '../lib/db';
 import { resizeImage } from '../lib/image';
 import { Header, Photo, Sheet, Spinner } from '../components/ui';
 import { parseIngredientLine, formatAmount } from '../../shared/units';
@@ -109,10 +109,10 @@ export default function RecipeEditor() {
       if (activate) base.status = 'active';
       let rid = existing?.id;
       if (rid) {
-        const { error } = await supabase.from('recipes').update(base).eq('id', rid);
+        const { error } = await db.from('recipes').update(base).eq('id', rid);
         if (error) throw error;
       } else {
-        const { data, error } = await supabase.from('recipes').insert({ ...base, source_type: 'manual', status: 'active' }).select('id').single();
+        const { data, error } = await db.from('recipes').insert({ ...base, source_type: 'manual', status: 'active' }).select('id').single();
         if (error) throw error;
         rid = data.id;
       }
@@ -122,7 +122,7 @@ export default function RecipeEditor() {
       const keepIds = new Set(clean.map((r) => r.id).filter(Boolean));
       const removed = (existing?.recipe_ingredients ?? []).filter((i) => !keepIds.has(i.id)).map((i) => i.id);
       let changed = removed.length > 0 || Number(servings) !== Number(existing?.servings);
-      if (removed.length) await supabase.from('recipe_ingredients').delete().in('id', removed);
+      if (removed.length) await db.from('recipe_ingredients').delete().in('id', removed);
       for (const [pos, r] of clean.entries()) {
         const textChanged = !r.orig || r.orig.raw_text !== r.raw_text.trim();
         const row: Record<string, unknown> = { recipe_id: rid, position: pos, group_label: r.group_label.trim() || null, raw_text: r.raw_text.trim() };
@@ -132,13 +132,13 @@ export default function RecipeEditor() {
           Object.assign(row, { quantity: p.quantity, quantity_max: p.quantity_max, unit: p.unit, item: p.item, prep_note: p.prep_note, is_optional: p.is_optional,
             grocery_item_id: null, grams: null, grams_manual: false, match_confidence: null, match_note: null });
         }
-        if (r.id) await supabase.from('recipe_ingredients').update(row).eq('id', r.id);
-        else await supabase.from('recipe_ingredients').insert(row);
+        if (r.id) await db.from('recipe_ingredients').update(row).eq('id', r.id);
+        else await db.from('recipe_ingredients').insert(row);
       }
 
       if (activate && isDraft) {
         const job = jobs.find((j) => j.recipe_id === rid);
-        if (job) await supabase.from('import_jobs').update({ status: 'done' }).eq('id', job.id);
+        if (job) await db.from('import_jobs').update({ status: 'done' }).eq('id', job.id);
         await reloadJobs();
       }
       if (changed || !existing || existing.macro_status === 'pending') await api('recalc-macros', { recipe_id: rid });
@@ -150,9 +150,9 @@ export default function RecipeEditor() {
 
   async function discard() {
     if (!existing || !confirm('Discard this draft?')) return;
-    await supabase.from('recipes').update({ status: 'archived' }).eq('id', existing.id);
+    await db.from('recipes').update({ status: 'archived' }).eq('id', existing.id);
     const job = jobs.find((j) => j.recipe_id === existing.id);
-    if (job) await supabase.from('import_jobs').update({ status: 'done' }).eq('id', job.id);
+    if (job) await db.from('import_jobs').update({ status: 'done' }).eq('id', job.id);
     await reloadJobs(); await reloadRecipe(existing.id);
     nav('/inbox', { replace: true });
   }
@@ -309,9 +309,9 @@ function FixMatchSheet({ ing, onClose, onDone }: { ing: Ingredient | null; onClo
       let gid = ing.grocery_item_id;
       if (!gid) {
         const name = (ing.item ?? ing.raw_text).toLowerCase();
-        const { data } = await supabase.from('grocery_items').upsert({ name }, { onConflict: 'name' }).select('id').single();
+        const { data } = await db.from('grocery_items').upsert({ name }, { onConflict: 'name' }).select('id').single();
         gid = data!.id;
-        await supabase.from('recipe_ingredients').update({ grocery_item_id: gid }).eq('id', ing.id);
+        await db.from('recipe_ingredients').update({ grocery_item_id: gid }).eq('id', ing.id);
       }
       await api('usda-link', { grocery_item_id: gid, fdc_id: fdcId });
       onDone();
@@ -320,7 +320,7 @@ function FixMatchSheet({ ing, onClose, onDone }: { ing: Ingredient | null; onClo
   }
   async function saveGrams(exclude = false) {
     if (!ing) return;
-    await supabase.from('recipe_ingredients').update(exclude
+    await db.from('recipe_ingredients').update(exclude
       ? { excluded_from_macros: true, grams: null, grams_manual: false }
       : { grams: Number(grams), grams_manual: true, excluded_from_macros: false }).eq('id', ing.id);
     onDone();

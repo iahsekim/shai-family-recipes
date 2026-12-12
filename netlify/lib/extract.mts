@@ -1,4 +1,4 @@
-import type { Db as SupabaseClient } from './db.mts';
+import type { Db } from './db.mts';
 import { claudeTool, SONNET, type ContentBlock } from './claude.mts';
 import { ALL_TAGS } from './vocab.mts';
 import { canonicalUnit } from './units.mts';
@@ -196,7 +196,7 @@ export async function fetchRecipeUrl(url: string): Promise<UrlResult> {
 
 // ---------------- Saving ----------------
 
-export async function saveDraft(db: SupabaseClient, r: ExtractedRecipe, meta: {
+export async function saveDraft(db: Db, r: ExtractedRecipe, meta: {
   source_type: 'url' | 'text' | 'image'; source_url?: string | null; source_text?: string | null; hero_photo_path?: string | null;
 }): Promise<string> {
   const tag_notes: Record<string, string> = {};
@@ -234,7 +234,7 @@ export async function saveDraft(db: SupabaseClient, r: ExtractedRecipe, meta: {
   return data.id;
 }
 
-export async function storeRemoteImage(db: SupabaseClient, url: string): Promise<string | null> {
+export async function storeRemoteImage(db: Db, url: string): Promise<string | null> {
   try {
     const res = await fetch(url);
     if (!res.ok) return null;
@@ -249,7 +249,7 @@ export async function storeRemoteImage(db: SupabaseClient, url: string): Promise
   } catch { return null; }
 }
 
-export async function imagesToBlocks(db: SupabaseClient, paths: string[]): Promise<ContentBlock[]> {
+export async function imagesToBlocks(db: Db, paths: string[]): Promise<ContentBlock[]> {
   const blocks: ContentBlock[] = [];
   for (const [i, p] of paths.entries()) {
     const img = await downloadBase64(db, 'import-uploads', p);

@@ -1,7 +1,9 @@
+-- Shai Family Recipes database (Neon, project shai-family-recipes-east).
+-- Tables, types and triggers. Access: the Data API's 'authenticated' role (the family code login) can read and write everything; nobody else can.
+
 -- Shai Family Recipes — initial schema
 -- Run in the Supabase SQL editor (or `supabase db push`).
 
-create extension if not exists "pgcrypto";
 
 -- ---------- enums ----------
 create type source_type   as enum ('url','text','image','manual');
@@ -23,14 +25,6 @@ create table people (
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
-
-insert into people (name, sort_order, is_adult, is_guest) values
-  ('Mike', 1, true, false),
-  ('Katherine', 2, true, false),
-  ('Eli', 3, false, false),
-  ('Isla', 4, false, false),
-  ('Olive', 5, false, false),
-  ('Guest', 6, true, true);
 
 -- ---------- grocery catalog (learns over time) ----------
 create table grocery_items (
@@ -187,39 +181,14 @@ create trigger recipes_touch before update on recipes for each row execute funct
 create trigger grocery_touch before update on grocery_items for each row execute function touch_updated_at();
 create trigger jobs_touch    before update on import_jobs for each row execute function touch_updated_at();
 
--- ---------- RLS: signed-in user only ----------
-do $$
-declare t text;
-begin
-  foreach t in array array['people','grocery_items','recipes','recipe_ingredients','cook_logs','reactions',
-                           'meal_plan_entries','shopping_lists','shopping_list_items','import_jobs']
-  loop
-    execute format('alter table %I enable row level security', t);
-    execute format('create policy "authenticated all" on %I for all to authenticated using (true) with check (true)', t);
+
+-- ---------- access (Neon Data API) ----------
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+do $$ declare t text; begin
+  foreach t in array array['people','grocery_items','recipes','recipe_ingredients','cook_logs','reactions','meal_plan_entries','shopping_lists','shopping_list_items','import_jobs'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('create policy "authenticated all" on public.%I for all to authenticated using (true) with check (true)', t);
   end loop;
 end $$;
-
--- ---------- realtime ----------
-alter publication supabase_realtime add table shopping_list_items;
-alter publication supabase_realtime add table import_jobs;
-
--- ---------- storage ----------
-insert into storage.buckets (id, name, public) values
-  ('recipe-photos', 'recipe-photos', false),
-  ('import-uploads', 'import-uploads', false)
-on conflict (id) do nothing;
-
-create policy "auth read photos"   on storage.objects for select to authenticated using (bucket_id in ('recipe-photos','import-uploads'));
-create policy "auth write photos"  on storage.objects for insert to authenticated with check (bucket_id in ('recipe-photos','import-uploads'));
-create policy "auth update photos" on storage.objects for update to authenticated using (bucket_id in ('recipe-photos','import-uploads'));
-create policy "auth delete photos" on storage.objects for delete to authenticated using (bucket_id in ('recipe-photos','import-uploads'));
-
--- ---------- seed common pantry staples ----------
-insert into grocery_items (name, section, is_pantry_staple) values
-  ('salt','spices',true), ('black pepper','spices',true), ('olive oil','pantry',true),
-  ('vegetable oil','pantry',true), ('water','other',true), ('sugar','pantry',true),
-  ('all-purpose flour','pantry',true), ('baking soda','pantry',true), ('baking powder','pantry',true),
-  ('garlic powder','spices',true), ('onion powder','spices',true), ('paprika','spices',true),
-  ('ground cumin','spices',true), ('dried oregano','spices',true), ('red pepper flakes','spices',true),
-  ('vanilla extract','pantry',true), ('cooking spray','pantry',true)
-on conflict (name) do nothing;

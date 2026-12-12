@@ -1,4 +1,4 @@
-// Pure unit + quantity helpers. No imports: shared by the web app and the Supabase Edge Functions.
+// Pure unit + quantity helpers. No imports: shared by the web app and the Netlify functions.
 
 export type UnitKind = 'volume' | 'mass' | 'count';
 

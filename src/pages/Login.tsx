@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { db } from '../lib/db';
 import { Spinner } from '../components/ui';
 
 type Mode = 'code' | 'setup';
@@ -25,8 +25,8 @@ export default function Login() {
     try {
       const creds = { email: FAMILY_EMAIL, password: toPassword(value) };
       const { error } = mode === 'code'
-        ? await supabase.auth.signInWithPassword(creds)
-        : await supabase.auth.signUp(creds);
+        ? await db.auth.signInWithPassword(creds)
+        : await db.auth.signUp(creds);
       if (error) {
         setErr(mode === 'code' ? 'Wrong code.' : error.message);
         setCode(''); setFirst(null);
@@ -92,7 +92,7 @@ export function SetNewPassword({ onDone }: { onDone: () => void }) {
     if (password.length < 8) return setErr('Use at least 8 characters.');
     if (password !== confirm) return setErr('The passwords do not match.');
     setBusy(true); setErr(null);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await db.auth.updateUser({ password });
     setBusy(false);
     if (error) return setErr(error.message);
     onDone();

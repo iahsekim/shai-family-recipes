@@ -1,5 +1,6 @@
-// Data + sign-in: Neon (Managed Better Auth + Data API) through its Supabase-compatible client,
-// so the app's existing `supabase.from(...)` and `supabase.auth.*` calls keep working.
+// Data + sign-in: Neon (Managed Better Auth + Data API). Neon's SDK offers a client shaped like the one
+// this app was first written for, which is why the import path below is '@neon/neon-js/supabase';
+// it is Neon's own package and talks only to Neon.
 // Server work (AI import, macros, USDA) runs in Netlify functions under /api.
 import { createClient } from '@neon/neon-js/supabase';
 
@@ -10,13 +11,13 @@ const photoBase = (import.meta.env.VITE_PHOTO_BASE_URL as string | undefined)?.r
 export const configured = Boolean(authUrl && dataUrl);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const supabase: any = createClient({
+export const db: any = createClient({
   auth: { url: authUrl || 'http://localhost/auth' },
   dataApi: { url: dataUrl || 'http://localhost/rest' },
 });
 
 async function token(): Promise<string> {
-  const { data } = await supabase.auth.getSession();
+  const { data } = await db.auth.getSession();
   const t = data?.session?.access_token;
   if (!t) throw new Error('Not signed in');
   return t;

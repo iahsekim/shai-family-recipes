@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { poll, supabase } from './supabase';
+import { poll, db } from './db';
 import type { CookLog, GroceryItem, ImportJob, Person, Recipe } from './types';
 import { buildStats, type RecipeStats } from './stats';
 
@@ -27,16 +27,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [jobs, setJobs] = useState<ImportJob[]>([]);
 
   const reloadJobs = useCallback(async () => {
-    const { data } = await supabase.from('import_jobs').select('*').neq('status', 'done').order('created_at', { ascending: false }).limit(200);
+    const { data } = await db.from('import_jobs').select('*').neq('status', 'done').order('created_at', { ascending: false }).limit(200);
     setJobs((data ?? []) as ImportJob[]);
   }, []);
 
   const reload = useCallback(async () => {
     const [r, p, l, g] = await Promise.all([
-      supabase.from('recipes').select('*, recipe_ingredients(*)').neq('status', 'archived').order('updated_at', { ascending: false }),
-      supabase.from('people').select('*').order('sort_order'),
-      supabase.from('cook_logs').select('*, reactions(*)').order('cooked_on', { ascending: false }),
-      supabase.from('grocery_items').select('id, name, section, default_store, is_pantry_staple, fdc_id, fdc_description'),
+      db.from('recipes').select('*, recipe_ingredients(*)').neq('status', 'archived').order('updated_at', { ascending: false }),
+      db.from('people').select('*').order('sort_order'),
+      db.from('cook_logs').select('*, reactions(*)').order('cooked_on', { ascending: false }),
+      db.from('grocery_items').select('id, name, section, default_store, is_pantry_staple, fdc_id, fdc_description'),
     ]);
     const rs = ((r.data ?? []) as Recipe[]).map((x) => ({ ...x, recipe_ingredients: [...(x.recipe_ingredients ?? [])].sort((a, b) => a.position - b.position) }));
     setRecipes(rs);
@@ -49,9 +49,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const reloadRecipe = useCallback(async (id: string) => {
     const [{ data }, l, g] = await Promise.all([
-      supabase.from('recipes').select('*, recipe_ingredients(*)').eq('id', id).maybeSingle(),
-      supabase.from('cook_logs').select('*, reactions(*)').eq('recipe_id', id),
-      supabase.from('grocery_items').select('id, name, section, default_store, is_pantry_staple, fdc_id, fdc_description'),
+      db.from('recipes').select('*, recipe_ingredients(*)').eq('id', id).maybeSingle(),
+      db.from('cook_logs').select('*, reactions(*)').eq('recipe_id', id),
+      db.from('grocery_items').select('id, name, section, default_store, is_pantry_staple, fdc_id, fdc_description'),
     ]);
     setGroceryRows((g.data ?? []) as GroceryItem[]);
     setLogs((prev) => [...prev.filter((x) => x.recipe_id !== id), ...((l.data ?? []) as CookLog[])]);

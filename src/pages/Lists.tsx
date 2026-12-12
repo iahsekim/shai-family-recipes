@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Empty, Header } from '../components/ui';
-import { supabase } from '../lib/supabase';
+import { db } from '../lib/db';
 import { createList } from '../lib/listOps';
 import type { ShoppingList } from '../lib/types';
 
@@ -10,7 +10,7 @@ export default function Lists() {
   const [lists, setLists] = useState<(ShoppingList & { shopping_list_items: { checked: boolean }[] })[]>([]);
   const [showArchived, setShowArchived] = useState(false);
   useEffect(() => {
-    supabase.from('shopping_lists').select('*, shopping_list_items(checked)').eq('archived', showArchived).order('created_at', { ascending: false })
+    db.from('shopping_lists').select('*, shopping_list_items(checked)').eq('archived', showArchived).order('created_at', { ascending: false })
       .then(({ data }: { data: unknown[] | null }) => setLists((data ?? []) as typeof lists));
   }, [showArchived]);
 

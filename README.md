@@ -7,7 +7,7 @@ Private family recipe database, meal planner and shopping list. Mobile-first web
 - **Photos:** Neon Object Storage, public bucket `recipe-photos` (screenshots for imports live under `imports/`)
 - **AI + macros:** Netlify functions (`netlify/functions/`) calling Claude and USDA FoodData Central. Imports run as a background function (up to 15 minutes).
 
-The app talks to Neon through `@neon/neon-js/supabase`, a Supabase-compatible client, so data code reads like Supabase (`supabase.from(...)`).
+The app talks to Neon through Neon's JavaScript SDK (`src/lib/db.ts`); data code reads `db.from(...)`.
 
 ## Settings (Netlify → Site configuration → Environment variables)
 
@@ -47,7 +47,7 @@ npm test
 
 ## Project layout
 ```
-supabase/migrations/0001_init.sql   schema, security rules, storage buckets, seed data
+db/schema.sql   schema, security rules, storage buckets, seed data
 netlify/functions/                   api (quick actions), api-background (imports, macros), upload (photos)
 netlify/lib/                         Claude + USDA clients, extraction, macro pipeline, units, vocabularies, data/storage access
 src/pages/                           screens
@@ -56,6 +56,6 @@ tests/                               unit tests (+ an in-memory mock used for UI
 ```
 
 ## Costs (rough)
-- Supabase and Netlify free tiers cover a family app.
+- Neon's free plan and Netlify cover a family app.
 - Claude: one screenshot or link import is a few cents; macros, tags and search are fractions of a cent.
 - USDA API: free.

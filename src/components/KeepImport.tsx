@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Spinner } from './ui';
-import { uploadImage } from '../lib/supabase';
+import { uploadImage } from '../lib/db';
 import { resizeImage } from '../lib/image';
 import { createJobs } from '../lib/imports';
 import { isLinkOnly, readKeepExport, type KeepNote } from '../lib/keep';

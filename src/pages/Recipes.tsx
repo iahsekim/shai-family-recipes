@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../lib/store';
 import { applyFilters, isEmpty, type Filters } from '../lib/filters';
 import { familyMembers } from '../lib/stats';
-import { api } from '../lib/supabase';
+import { api } from '../lib/db';
 import { Empty, Header, Sheet, Spinner } from '../components/ui';
 import { RecipeCard } from '../components/RecipeBits';
 import { DIMENSION_LABEL, MEALS, TAG_DIMENSIONS, type TagDimension } from '../../shared/vocab';
