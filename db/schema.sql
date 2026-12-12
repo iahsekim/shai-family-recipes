@@ -2,7 +2,6 @@
 -- Tables, types and triggers. Access: the Data API's 'authenticated' role (the family code login) can read and write everything; nobody else can.
 
 -- Shai Family Recipes — initial schema
--- Run in the Supabase SQL editor (or `supabase db push`).
 
 
 -- ---------- enums ----------
