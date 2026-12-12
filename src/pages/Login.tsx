@@ -30,6 +30,10 @@ export default function Login() {
       if (error) {
         setErr(mode === 'code' ? 'Wrong code.' : error.message);
         setCode(''); setFirst(null);
+      } else {
+        // Neon's client doesn't always announce the new sign-in to the app, so reload to pick it up.
+        window.location.reload();
+        return;
       }
     } catch (x) {
       setErr((x as Error).message || 'Something went wrong. Try again.');
