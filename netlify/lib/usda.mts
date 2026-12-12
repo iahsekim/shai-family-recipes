@@ -10,9 +10,8 @@ export const EMPTY_NUTRIENTS: Nutrients = { calories: 0, protein_g: 0, carbs_g: 
 export interface FdcCandidate { fdcId: number; description: string; dataType: string }
 
 function key() {
-  const k = process.env['USDA_FDC_API_KEY'];
-  if (!k) throw new Error('USDA_FDC_API_KEY is not set');
-  return k;
+  // USDA's shared DEMO_KEY works without signing up but allows only a few dozen lookups an hour.
+  return process.env['USDA_FDC_API_KEY'] || 'DEMO_KEY';
 }
 
 export async function searchFoods(query: string, pageSize = 8): Promise<FdcCandidate[]> {
