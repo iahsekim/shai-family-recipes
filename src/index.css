@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { @apply bg-cream text-ink font-sans antialiased; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, .pretty { text-wrap: pretty; }
+input, textarea, select { @apply text-base; } /* prevents iOS zoom */
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-4 h-11 font-medium transition active:scale-[.98] disabled:opacity-50; }
+  .btn-primary { @apply btn bg-clay text-white; }
+  .btn-secondary { @apply btn bg-paper text-ink border border-line; }
+  .btn-ghost { @apply btn text-ink; }
+  .btn-sm { @apply h-9 px-3 text-sm; }
+  .card { @apply bg-paper rounded-xl2 border border-line; }
+  .field { @apply w-full rounded-xl border border-line bg-paper px-3 py-2.5 outline-none focus:border-clay; }
+  .label { @apply block text-xs font-semibold uppercase tracking-wide text-muted mb-1; }
+  .chip { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-paper px-3 h-8 text-sm; }
+  .chip-on { @apply bg-ink text-cream border-ink; }
+  .pb-tab { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+}
